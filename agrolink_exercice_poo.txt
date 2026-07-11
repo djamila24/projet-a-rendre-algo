@@ -1,0 +1,607 @@
+EXERCICE APPLICATION — AgroLink
+
+Consignes
+
+TAF
+1. Proposer un menu pour la réalisation des use case
+2. Réaliser les fonctionnalités du Menu
+
+NB :
+1. Un Utilisateur peut être un Producteur, un Acheteur ou un Transporteur
+2. Le type de compte est une énumération (PRODUCTEUR, ACHETEUR, TRANSPORTEUR)
+3. Une Annonce est toujours associée à un Produit et à un Producteur
+4. En créant une Annonce, sa date de publication est automatiquement la date du jour
+
+Règles de Gestion
+1. Tous les champs d'un Utilisateur sont obligatoires
+2. L'email est unique
+3. Le mot de passe est haché avant d'être stocké
+4. Tous les champs d'une Annonce sont obligatoires
+
+Règles d'Organisation
+1. Les Id sont auto_increment
+2. Les données sont stockées dans des tableaux
+3. Les Classes Vue sont statiques
+4. Les tableaux des Services sont statiques
+
+
+RÉSOLUTION
+
+Menu
+1. S'inscrire
+2. Se connecter
+3. Publier une annonce
+4. Lister toutes les annonces
+5. Rechercher une annonce par ville
+6. Rechercher une annonce par produit
+7. Lister mes annonces
+8. Rechercher un transporteur par zone
+9. Quitter
+
+
+Enumérations
+
+Type TypeCompte=Enum
+    "PRODUCTEUR","ACHETEUR","TRANSPORTEUR"
+FinEnum
+
+
+Entités
+
+Type Utilisateur=Classe
+Debut
+    private id:entier
+    private nom,prenom,telephone,ville,email,motDePasse:chaine
+    private dateNaissance:Date
+
+    public Utilisateur()
+    Debut
+    Fin
+
+    public fonction getId():entier
+    Debut
+        retourner this.id
+    Fin
+    public procedure setId(D id:entier)
+    Debut
+        this.id←id
+    Fin
+
+    public fonction getNom():chaine
+    Debut
+        retourner this.nom
+    Fin
+    public procedure setNom(D nom:chaine)
+    Debut
+        this.nom←nom
+    Fin
+
+    public fonction getPrenom():chaine
+    Debut
+        retourner this.prenom
+    Fin
+    public procedure setPrenom(D prenom:chaine)
+    Debut
+        this.prenom←prenom
+    Fin
+
+    public fonction getTelephone():chaine
+    Debut
+        retourner this.telephone
+    Fin
+    public procedure setTelephone(D telephone:chaine)
+    Debut
+        this.telephone←telephone
+    Fin
+
+    public fonction getVille():chaine
+    Debut
+        retourner this.ville
+    Fin
+    public procedure setVille(D ville:chaine)
+    Debut
+        this.ville←ville
+    Fin
+
+    public fonction getEmail():chaine
+    Debut
+        retourner this.email
+    Fin
+    public procedure setEmail(D email:chaine)
+    Debut
+        this.email←email
+    Fin
+
+    public fonction getMotDePasse():chaine
+    Debut
+        retourner this.motDePasse
+    Fin
+    public procedure setMotDePasse(D motDePasse:chaine)
+    Debut
+        this.motDePasse←motDePasse
+    Fin
+
+    public fonction getDateNaissance():Date
+    Debut
+        retourner this.dateNaissance
+    Fin
+    public procedure setDateNaissance(D date:Date)
+    Debut
+        this.dateNaissance←date
+    Fin
+FinClasse
+
+
+Type Producteur=Classe
+Hérite Utilisateur
+Debut
+    private numeroProducteur:chaine
+
+    public Producteur()
+    Debut
+    Fin
+
+    public fonction getNumeroProducteur():chaine
+    Debut
+        retourner this.numeroProducteur
+    Fin
+    public procedure setNumeroProducteur(D numero:chaine)
+    Debut
+        this.numeroProducteur←numero
+    Fin
+FinClasse
+
+
+Type Acheteur=Classe
+Hérite Utilisateur
+Debut
+    private typeActivite:chaine
+
+    public Acheteur()
+    Debut
+    Fin
+
+    public fonction getTypeActivite():chaine
+    Debut
+        retourner this.typeActivite
+    Fin
+    public procedure setTypeActivite(D typeActivite:chaine)
+    Debut
+        this.typeActivite←typeActivite
+    Fin
+FinClasse
+
+
+Type Transporteur=Classe
+Hérite Utilisateur
+Debut
+    private zoneCouverture:chaine
+    private tarif:reel
+
+    public Transporteur()
+    Debut
+    Fin
+
+    public fonction getZoneCouverture():chaine
+    Debut
+        retourner this.zoneCouverture
+    Fin
+    public procedure setZoneCouverture(D zone:chaine)
+    Debut
+        this.zoneCouverture←zone
+    Fin
+
+    public fonction getTarif():reel
+    Debut
+        retourner this.tarif
+    Fin
+    public procedure setTarif(D tarif:reel)
+    Debut
+        this.tarif←tarif
+    Fin
+FinClasse
+
+
+Type Produit=Classe
+Debut
+    private id:entier
+    private code,nom,categorie:chaine
+
+    public Produit()
+    Debut
+    Fin
+
+    public fonction getId():entier
+    Debut
+        retourner this.id
+    Fin
+    public procedure setId(D id:entier)
+    Debut
+        this.id←id
+    Fin
+
+    public fonction getCode():chaine
+    Debut
+        retourner this.code
+    Fin
+    public procedure setCode(D code:chaine)
+    Debut
+        this.code←code
+    Fin
+
+    public fonction getNom():chaine
+    Debut
+        retourner this.nom
+    Fin
+    public procedure setNom(D nom:chaine)
+    Debut
+        this.nom←nom
+    Fin
+
+    public fonction getCategorie():chaine
+    Debut
+        retourner this.categorie
+    Fin
+    public procedure setCategorie(D categorie:chaine)
+    Debut
+        this.categorie←categorie
+    Fin
+FinClasse
+
+
+Type Annonce=Classe
+Debut
+    private id:entier
+    private code:chaine
+    private produit:Produit
+    private quantite,prix:reel
+    private localisation:chaine
+    private producteur:Producteur
+    private datePublication:Date
+
+    public Annonce()
+    Debut
+        this.datePublication←DateDuJour()
+    Fin
+
+    public fonction getId():entier
+    Debut
+        retourner this.id
+    Fin
+    public procedure setId(D id:entier)
+    Debut
+        this.id←id
+    Fin
+
+    public fonction getCode():chaine
+    Debut
+        retourner this.code
+    Fin
+    public procedure setCode(D code:chaine)
+    Debut
+        this.code←code
+    Fin
+
+    public fonction getProduit():Produit
+    Debut
+        retourner this.produit
+    Fin
+    public procedure setProduit(D produit:Produit)
+    Debut
+        this.produit←produit
+    Fin
+
+    public fonction getQuantite():reel
+    Debut
+        retourner this.quantite
+    Fin
+    public procedure setQuantite(D quantite:reel)
+    Debut
+        this.quantite←quantite
+    Fin
+
+    public fonction getPrix():reel
+    Debut
+        retourner this.prix
+    Fin
+    public procedure setPrix(D prix:reel)
+    Debut
+        this.prix←prix
+    Fin
+
+    public fonction getLocalisation():chaine
+    Debut
+        retourner this.localisation
+    Fin
+    public procedure setLocalisation(D localisation:chaine)
+    Debut
+        this.localisation←localisation
+    Fin
+
+    public fonction getProducteur():Producteur
+    Debut
+        retourner this.producteur
+    Fin
+    public procedure setProducteur(D producteur:Producteur)
+    Debut
+        this.producteur←producteur
+    Fin
+
+    public fonction getDatePublication():Date
+    Debut
+        retourner this.datePublication
+    Fin
+FinClasse
+
+
+Services
+
+const Taille=100
+type tabProducteur=tableau [1..Taille] Producteur
+type tabAcheteur=tableau [1..Taille] Acheteur
+type tabTransporteur=tableau [1..Taille] Transporteur
+type tabAnnonce=tableau [1..Taille] Annonce
+
+
+Type UtilisateurService=Classe
+Debut
+    private static tProducteur:tabProducteur
+    private static nbProducteur:entier
+    private static tAcheteur:tabAcheteur
+    private static nbAcheteur:entier
+    private static tTransporteur:tabTransporteur
+    private static nbTransporteur:entier
+
+    private UtilisateurService()
+    Debut
+    Fin
+
+    public static fonction emailExiste(D email:chaine):booleen
+    var k:entier
+    Debut
+        pour(k←1;k<=UtilisateurService.nbProducteur;k←k+1) faire
+            si(UtilisateurService.tProducteur[k].getEmail()=email) alors
+                retourner Vrai
+            Fsi
+        Fpour
+        pour(k←1;k<=UtilisateurService.nbAcheteur;k←k+1) faire
+            si(UtilisateurService.tAcheteur[k].getEmail()=email) alors
+                retourner Vrai
+            Fsi
+        Fpour
+        pour(k←1;k<=UtilisateurService.nbTransporteur;k←k+1) faire
+            si(UtilisateurService.tTransporteur[k].getEmail()=email) alors
+                retourner Vrai
+            Fsi
+        Fpour
+        retourner Faux
+    Fin
+
+    public static fonction inscrireProducteur(D/R producteur:Producteur):booleen
+    Debut
+        si(UtilisateurService.emailExiste(producteur.getEmail())=Vrai) alors
+            retourner Faux
+        Fsi
+        si(UtilisateurService.nbProducteur<Taille) alors
+            UtilisateurService.nbProducteur←UtilisateurService.nbProducteur+1
+            producteur.setId(UtilisateurService.nbProducteur)
+            producteur.setMotDePasse(Hacher(producteur.getMotDePasse()))
+            UtilisateurService.tProducteur[UtilisateurService.nbProducteur]←producteur
+            retourner Vrai
+        Fsi
+        retourner Faux
+    Fin
+
+    public static fonction inscrireAcheteur(D/R acheteur:Acheteur):booleen
+    Debut
+        si(UtilisateurService.emailExiste(acheteur.getEmail())=Vrai) alors
+            retourner Faux
+        Fsi
+        si(UtilisateurService.nbAcheteur<Taille) alors
+            UtilisateurService.nbAcheteur←UtilisateurService.nbAcheteur+1
+            acheteur.setId(UtilisateurService.nbAcheteur)
+            acheteur.setMotDePasse(Hacher(acheteur.getMotDePasse()))
+            UtilisateurService.tAcheteur[UtilisateurService.nbAcheteur]←acheteur
+            retourner Vrai
+        Fsi
+        retourner Faux
+    Fin
+
+    public static fonction inscrireTransporteur(D/R transporteur:Transporteur):booleen
+    Debut
+        si(UtilisateurService.emailExiste(transporteur.getEmail())=Vrai) alors
+            retourner Faux
+        Fsi
+        si(UtilisateurService.nbTransporteur<Taille) alors
+            UtilisateurService.nbTransporteur←UtilisateurService.nbTransporteur+1
+            transporteur.setId(UtilisateurService.nbTransporteur)
+            transporteur.setMotDePasse(Hacher(transporteur.getMotDePasse()))
+            UtilisateurService.tTransporteur[UtilisateurService.nbTransporteur]←transporteur
+            retourner Vrai
+        Fsi
+        retourner Faux
+    Fin
+
+    public static fonction connecter(D email,motDePasse:chaine):Utilisateur
+    var k:entier
+    Debut
+        pour(k←1;k<=UtilisateurService.nbProducteur;k←k+1) faire
+            si(UtilisateurService.tProducteur[k].getEmail()=email Et VerifierMotDePasse(motDePasse,UtilisateurService.tProducteur[k].getMotDePasse())=Vrai) alors
+                retourner UtilisateurService.tProducteur[k]
+            Fsi
+        Fpour
+        pour(k←1;k<=UtilisateurService.nbAcheteur;k←k+1) faire
+            si(UtilisateurService.tAcheteur[k].getEmail()=email Et VerifierMotDePasse(motDePasse,UtilisateurService.tAcheteur[k].getMotDePasse())=Vrai) alors
+                retourner UtilisateurService.tAcheteur[k]
+            Fsi
+        Fpour
+        pour(k←1;k<=UtilisateurService.nbTransporteur;k←k+1) faire
+            si(UtilisateurService.tTransporteur[k].getEmail()=email Et VerifierMotDePasse(motDePasse,UtilisateurService.tTransporteur[k].getMotDePasse())=Vrai) alors
+                retourner UtilisateurService.tTransporteur[k]
+            Fsi
+        Fpour
+        retourner null
+    Fin
+FinClasse
+
+
+Type AnnonceService=Classe
+Debut
+    private static tAnnonce:tabAnnonce
+    private static nbAnnonce:entier
+
+    private AnnonceService()
+    Debut
+    Fin
+
+    public static fonction publier(D produit:Produit,D quantite,prix:reel,D localisation:chaine,D producteur:Producteur):booleen
+    var annonce:Annonce
+    Debut
+        si(AnnonceService.nbAnnonce<Taille) alors
+            AnnonceService.nbAnnonce←AnnonceService.nbAnnonce+1
+            annonce←new Annonce()
+            annonce.setId(AnnonceService.nbAnnonce)
+            annonce.setProduit(produit)
+            annonce.setQuantite(quantite)
+            annonce.setPrix(prix)
+            annonce.setLocalisation(localisation)
+            annonce.setProducteur(producteur)
+            AnnonceService.tAnnonce[AnnonceService.nbAnnonce]←annonce
+            retourner Vrai
+        Fsi
+        retourner Faux
+    Fin
+
+    public static fonction listerTous():tabAnnonce
+    Debut
+        retourner AnnonceService.tAnnonce
+    Fin
+
+    public static fonction rechercherParVille(D ville:chaine):tabAnnonce
+    var k,n:entier
+    var resultat:tabAnnonce
+    Debut
+        n←0
+        pour(k←1;k<=AnnonceService.nbAnnonce;k←k+1) faire
+            si(Contient(AnnonceService.tAnnonce[k].getLocalisation(),ville)=Vrai) alors
+                n←n+1
+                resultat[n]←AnnonceService.tAnnonce[k]
+            Fsi
+        Fpour
+        retourner resultat
+    Fin
+
+    public static fonction rechercherParProduit(D nomProduit:chaine):tabAnnonce
+    var k,n:entier
+    var resultat:tabAnnonce
+    Debut
+        n←0
+        pour(k←1;k<=AnnonceService.nbAnnonce;k←k+1) faire
+            si(Contient(AnnonceService.tAnnonce[k].getProduit().getNom(),nomProduit)=Vrai) alors
+                n←n+1
+                resultat[n]←AnnonceService.tAnnonce[k]
+            Fsi
+        Fpour
+        retourner resultat
+    Fin
+
+    public static fonction listerParProducteur(D producteurId:entier):tabAnnonce
+    var k,n:entier
+    var resultat:tabAnnonce
+    Debut
+        n←0
+        pour(k←1;k<=AnnonceService.nbAnnonce;k←k+1) faire
+            si(AnnonceService.tAnnonce[k].getProducteur().getId()=producteurId) alors
+                n←n+1
+                resultat[n]←AnnonceService.tAnnonce[k]
+            Fsi
+        Fpour
+        retourner resultat
+    Fin
+FinClasse
+
+
+Type TransporteurService=Classe
+Debut
+    private static tTransporteur:tabTransporteur
+    private static nbTransporteur:entier
+
+    private TransporteurService()
+    Debut
+    Fin
+
+    public static fonction rechercherParZone(D ville:chaine):tabTransporteur
+    var k,n:entier
+    var resultat:tabTransporteur
+    Debut
+        n←0
+        pour(k←1;k<=TransporteurService.nbTransporteur;k←k+1) faire
+            si(Contient(TransporteurService.tTransporteur[k].getZoneCouverture(),ville)=Vrai) alors
+                n←n+1
+                resultat[n]←TransporteurService.tTransporteur[k]
+            Fsi
+        Fpour
+        retourner resultat
+    Fin
+FinClasse
+
+
+Vue
+
+Type AgroLinkView=Classe
+Debut
+    public static procedure afficherMenu()
+    Debut
+        Ecrire("1. S'inscrire")
+        Ecrire("2. Se connecter")
+        Ecrire("3. Publier une annonce")
+        Ecrire("4. Lister toutes les annonces")
+        Ecrire("5. Rechercher une annonce par ville")
+        Ecrire("6. Rechercher une annonce par produit")
+        Ecrire("7. Lister mes annonces")
+        Ecrire("8. Rechercher un transporteur par zone")
+        Ecrire("9. Quitter")
+    Fin
+
+    public static fonction saisieChaine(D sms:chaine):chaine
+    var champ:chaine
+    Debut
+        faire
+            Ecrire(sms)
+            lire(champ)
+        tanque(champ="")
+        retourner champ
+    Fin
+
+    public static procedure afficheAnnonce(D annonce:Annonce)
+    Debut
+        Ecrire(annonce.getProduit().getNom(),", ",annonce.getQuantite()," kg à ",annonce.getPrix()," FCFA/kg, à ",annonce.getLocalisation())
+    Fin
+
+    public static procedure afficheListeAnnonces(D liste:tabAnnonce,D n:entier)
+    var k:entier
+    Debut
+        pour(k←1;k<=n;k←k+1) faire
+            AgroLinkView.afficheAnnonce(liste[k])
+        Fpour
+    Fin
+
+    public static procedure menuPrincipal()
+    var choix:entier
+    Debut
+        faire
+            AgroLinkView.afficherMenu()
+            lire(choix)
+            selon choix faire
+                cas 1 : AgroLinkView.inscrire()
+                cas 2 : AgroLinkView.connecter()
+                cas 3 : AgroLinkView.publierAnnonce()
+                cas 4 : AgroLinkView.afficheListeAnnonces(AnnonceService.listerTous(),AnnonceService.nbAnnonce)
+                cas 5 : AgroLinkView.rechercherParVille()
+                cas 6 : AgroLinkView.rechercherParProduit()
+                cas 7 : AgroLinkView.mesAnnonces()
+                cas 8 : AgroLinkView.rechercherTransporteur()
+            Fselon
+        tanque(choix!=9)
+    Fin
+FinClasse
